@@ -1,0 +1,13 @@
+[Unit]
+Description=Windows VM notification receiver
+After=graphical-session.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/win-notify-agent/server.env
+ExecStart=%h/.local/bin/win-notify-server -listen ${WIN_NOTIFY_LISTEN} -token ${WIN_NOTIFY_TOKEN}
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
