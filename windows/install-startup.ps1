@@ -6,6 +6,7 @@ param(
     [string]$TaskName = "WinNotifyAgent",
     [string]$InstallDir = "$env:LOCALAPPDATA\WinNotifyAgent",
     [int]$PollSeconds = 2,
+    [switch]$NoTaskbarFlash,
     [switch]$RequestAccessNow,
     [switch]$NoStartNow
 )
@@ -28,6 +29,9 @@ Set-Content -LiteralPath $tokenPath -Value $Token -NoNewline
 
 $powershell = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
 $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Server "{1}" -TokenFile "{2}" -PollSeconds {3} -LogFile "{4}"' -f $targetClient, $Server, $tokenPath, $PollSeconds, $logPath
+if ($NoTaskbarFlash) {
+    $arguments = "$arguments -NoTaskbarFlash"
+}
 
 $action = New-ScheduledTaskAction -Execute $powershell -Argument $arguments
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
